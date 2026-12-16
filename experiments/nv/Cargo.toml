@@ -1,0 +1,18 @@
+[package]
+name = "streamcap-nv-lab"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anyhow = "1"
+tempfile = "3"
+ttf-parser = "=0.25.1"
+ab_glyph_rasterizer = "=0.1.10"
+quick-xml = "=0.37.5"
+
+[build-dependencies]
+cc = "1"
+
+[profile.release]
+strip = "symbols"

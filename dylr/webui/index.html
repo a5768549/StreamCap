@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StreamCap</title>
+    <link rel="stylesheet" href="assets/mdi/css/materialdesignicons.min.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="brand">
+            <div class="brand-icon">
+              <img src="assets/logo.png" alt="logo" />
+            </div>
+            <div>
+              <div class="brand-title">抖音录制</div>
+              <div class="brand-subtitle">StreamCap · 南昌科宅</div>
+            </div>
+          </div>
+
+          <nav class="nav">
+            <button class="nav-item active" data-page="rooms">
+              <i class="mdi mdi-home-variant"></i>
+              <span data-i18n="nav.home">首页</span>
+            </button>
+            <button class="nav-item" data-page="recordings">
+              <i class="mdi mdi-folder-play-outline"></i>
+              <span data-i18n="nav.recordings">录制列表</span>
+            </button>
+            <button class="nav-item" data-page="relay">
+              <i class="mdi mdi-access-point-network"></i>
+              <span data-i18n="nav.relay">转播</span>
+            </button>
+            <button class="nav-item" data-page="settings">
+              <i class="mdi mdi-cog-outline"></i>
+              <span data-i18n="nav.settings">设置</span>
+            </button>
+            <button class="nav-item" data-page="about">
+              <i class="mdi mdi-information-outline"></i>
+              <span data-i18n="nav.about">说明</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="main-topbar">
+          <div>
+            <div class="page-title" id="page-title">直播房间</div>
+            <div class="page-subtitle" id="page-subtitle">管理房间状态与录制监控</div>
+          </div>
+          <div class="runtime-status" id="runtime-status">
+            <div class="runtime-status-label" id="runtime-status-label">网络状态：-</div>
+            <div class="runtime-status-detail" id="runtime-status-detail">当前没有进行中的录制</div>
+          </div>
+        </header>
+
+        <section class="panel page" id="page-rooms">
+          <div class="panel-header">
+            <div>
+              <h2 data-i18n="rooms.title">直播房间</h2>
+              <p data-i18n="rooms.desc">管理房间状态与录制监控</p>
+            </div>
+            <div class="add-room">
+              <button class="primary-btn" id="add-room">
+                <i class="mdi mdi-account-plus-outline"></i>
+                <span data-i18n="rooms.add">添加主播</span>
+              </button>
+            </div>
+          </div>
+          <div class="room-table">
+            <div class="room-row room-head">
+              <div data-i18n="rooms.header.name">主播名</div>
+              <div data-i18n="rooms.header.platform">平台</div>
+              <div data-i18n="rooms.header.room">房间</div>
+              <div data-i18n="rooms.header.state">状态</div>
+              <div data-i18n="rooms.header.monitor">录制</div>
+              <div data-i18n="rooms.header.important">重要</div>
+              <div data-i18n="rooms.header.duration">时长</div>
+              <div data-i18n="rooms.header.actions">操作</div>
+            </div>
+            <div id="room-rows" class="room-body"></div>
+          </div>
+        </section>
+
+        <section class="panel page hidden" id="page-recordings">
+          <div class="panel-header">
+            <div>
+              <h2 data-i18n="recordings.title">录制文件</h2>
+              <p data-i18n="recordings.desc">选择文件并生成弹幕样式</p>
+            </div>
+            <div class="file-actions">
+              <label class="input-wrap select-wrap">
+                <i class="mdi mdi-filter-variant"></i>
+                <select id="room-filter"></select>
+              </label>
+              <button class="ghost-btn" id="open-recordings-folder">
+                <i class="mdi mdi-folder-open-outline"></i>
+                <span data-i18n="recordings.openFolder">打开文件夹</span>
+              </button>
+              <button class="ghost-btn" id="refresh-files">
+                <i class="mdi mdi-folder-refresh-outline"></i>
+                <span data-i18n="recordings.refresh">刷新文件</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="file-layout">
+            <div class="file-list" id="file-list"></div>
+            <div class="file-panel">
+              <div class="file-meta">
+                <div class="file-title" id="file-title" data-i18n="recordings.emptyTitle">请选择文件</div>
+                <div class="file-hint" id="file-hint" data-i18n="recordings.emptyHint">点击左侧文件查看弹幕状态</div>
+              </div>
+
+              <div class="status-grid">
+                <div class="status-pill" id="xml-status" data-i18n="recordings.status.xml">弹幕 XML</div>
+                <div class="status-pill" id="ass-status" data-i18n="recordings.status.ass">弹幕 ASS</div>
+                <div class="status-pill" id="mp4-status" data-i18n="recordings.status.mp4">成品 MP4</div>
+              </div>
+
+              <div class="render-options">
+              <div class="style-box">
+                <label for="style-select" data-i18n="recordings.style.label">样式</label>
+                <select id="style-select">
+                  <option value="chat" data-i18n="recordings.style.chat">聊天框（默认）</option>
+                  <option value="chat_plain" data-i18n="recordings.style.chat_plain">纯字</option>
+                  <option value="chat_image" data-i18n="recordings.style.chat_image">聊天框（图标）</option>
+                  <option value="chat_fx" data-i18n="recordings.style.chat_fx">动态贴图与礼物 · NV30</option>
+                  <option value="marquee" data-i18n="recordings.style.marquee">飘过</option>
+                </select>
+              </div>
+              <div class="style-box" id="engine-box">
+                <label for="engine-select" data-i18n="engine.label">导出引擎</label>
+                <select id="engine-select" aria-describedby="engine-hint">
+                  <option value="auto" data-i18n="engine.auto">自动选择</option>
+                  <option value="benchmark" data-i18n="engine.benchmark">测速后导出（纯字）</option>
+                  <option value="native" data-i18n="engine.native">NV30 原生 · 聊天室</option>
+                  <option value="nvenc">NVIDIA NVENC · FFmpeg</option>
+                  <option value="qsv">Intel Quick Sync · FFmpeg</option>
+                  <option value="amf">AMD AMF · FFmpeg</option>
+                  <option value="cpu">CPU · x264</option>
+                  <option value="compat" data-i18n="engine.compat">FFmpeg 兼容模式</option>
+                </select>
+              </div>
+              </div>
+              <div class="preview-label" id="engine-hint" data-i18n="engine.hint">NV30 支持纯字、表情与徽章；飘过使用 FFmpeg。</div>
+
+              <div class="style-preview">
+                <div class="preview-label" data-i18n="recordings.preview.label">样式预览</div>
+                <div class="preview-frame">
+                  <div id="preview-chat" class="preview-chat">
+                    <div class="preview-bubble" data-i18n="recordings.preview.chat1">张三：欢迎来到直播间</div>
+                    <div class="preview-bubble" data-i18n="recordings.preview.chat2">张三：今晚吃什么？</div>
+                    <div class="preview-bubble" data-i18n="recordings.preview.chat3">李四：别忘了点个赞</div>
+                    <div class="preview-bubble" data-i18n="recordings.preview.chat4">王五：打卡</div>
+                    <div class="preview-bubble" data-i18n="recordings.preview.chat5">赵六：晚安</div>
+                    <div class="preview-bubble" data-i18n="recordings.preview.chat6">孙七：666</div>
+                  </div>
+                  <div id="preview-marquee" class="preview-marquee hidden">
+                    <div class="preview-marquee-line" data-i18n="recordings.preview.marquee">
+                      张三：欢迎来到直播间 · 李四：别忘了点个赞
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button class="primary-btn" id="render-btn" disabled>
+                <i class="mdi mdi-movie-open-outline"></i>
+                <span data-i18n="recordings.render">生成弹幕视频</span>
+              </button>
+              <div class="progress-block">
+                <div id="progress-text" class="progress-text" data-i18n="progress.idle">进度：-</div>
+                <div class="progress-track">
+                  <div id="progress-fill" class="progress-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel page hidden" id="page-relay">
+          <div class="panel-header">
+            <div>
+              <h2 data-i18n="relay.title">转播</h2>
+              <p data-i18n="relay.desc">管理本地直播流与弹幕叠层地址</p>
+            </div>
+          </div>
+
+          <div class="relay-tabs" role="tablist">
+            <button class="relay-tab active" type="button" data-relay-tab="recording">录屏转播</button>
+            <button class="relay-tab" type="button" data-relay-tab="wechat">视频号转播</button>
+          </div>
+
+          <div class="relay-tab-panel" id="relay-tab-recording">
+          <div class="relay-layout">
+            <div class="settings-card relay-settings-card">
+              <div class="settings-title" data-i18n="relay.settings.title">转播设置</div>
+              <div class="settings-desc" data-i18n="relay.settings.desc">
+                启用后会把当前录制中的直播画面转成可供 OBS 使用的本地地址。
+              </div>
+              <div class="settings-row">
+                <label class="toggle">
+                  <input id="relay-enable" type="checkbox" />
+                  <span data-i18n="relay.enable">启用本地转播</span>
+                </label>
+                <label class="toggle">
+                  <input id="overlay-enable" type="checkbox" />
+                  <span data-i18n="relay.overlay.enable">启用弹幕叠层</span>
+                </label>
+              </div>
+              <div class="relay-url-list">
+                <div class="relay-url-item">
+                  <div class="relay-url-head">
+                    <div class="relay-url-label" data-i18n="relay.url.video">直播流地址</div>
+                    <button class="ghost-btn small" id="edit-relay-url" type="button" data-i18n="relay.url.edit">修改</button>
+                  </div>
+                  <div class="relay-url-value" id="relay-video-url">http://127.0.0.1:8090/live.flv</div>
+                </div>
+                <div class="relay-url-item">
+                  <div class="relay-url-head">
+                    <div class="relay-url-label" data-i18n="relay.url.overlay">弹幕叠层地址</div>
+                    <button class="ghost-btn small" id="edit-overlay-url" type="button" data-i18n="relay.url.edit">修改</button>
+                  </div>
+                  <div class="relay-url-value" id="relay-overlay-url">-</div>
+                </div>
+              </div>
+              <div class="settings-actions relay-actions">
+                <button class="primary-btn" id="save-relay">
+                  <i class="mdi mdi-content-save-outline"></i>
+                  <span data-i18n="relay.save">保存转播设置</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-card relay-targets-card">
+              <div class="settings-title" data-i18n="relay.targets.title">当前转播对象</div>
+              <div class="settings-desc" data-i18n="relay.targets.desc">
+                这里只显示当前正在录制的房间，以及它们的转播状态。
+              </div>
+              <div id="relay-target-list" class="relay-target-list"></div>
+            </div>
+          </div>
+          </div>
+
+          <div class="relay-tab-panel hidden" id="relay-tab-wechat">
+            <div class="relay-layout">
+              <div class="settings-card relay-settings-card">
+                <div class="settings-title">视频号转播</div>
+                <div class="settings-desc">
+                  打开微信视频号直播间后，这里会扫描本机 WeChat 的直播源，并转成 OBS 可用的本地 FLV 地址。
+                </div>
+                <div class="settings-row">
+                  <label class="toggle">
+                    <input id="wechat-relay-enable" type="checkbox" />
+                    <span>启用视频号转播</span>
+                  </label>
+                </div>
+                <div class="relay-url-list">
+                  <div class="relay-url-item">
+                    <div class="relay-url-head">
+                      <div class="relay-url-label">直播流地址</div>
+                      <button class="ghost-btn small" id="edit-wechat-relay-url" type="button">修改</button>
+                    </div>
+                    <div class="relay-url-value" id="wechat-relay-url">http://127.0.0.1:8092/live.flv</div>
+                  </div>
+                  <div class="relay-url-item">
+                    <div class="relay-url-label">当前抓到的视频号直播</div>
+                    <div class="relay-url-value" id="wechat-current-source">-</div>
+                  </div>
+                </div>
+                <div class="settings-actions relay-actions">
+                  <button class="ghost-btn" id="refresh-wechat-relay" type="button">
+                    <i class="mdi mdi-refresh"></i>
+                    <span>重新扫描</span>
+                  </button>
+                  <button class="primary-btn" id="save-wechat-relay" type="button">
+                    <i class="mdi mdi-content-save-outline"></i>
+                    <span>保存视频号转播</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="settings-card relay-targets-card">
+                <div class="settings-title">视频号转播状态</div>
+                <div class="settings-desc">
+                  如果你切换视频号直播间，系统会检测 live id 变化并自动切换转播源。
+                </div>
+                <div id="wechat-relay-target" class="relay-target-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel page hidden" id="page-settings">
+          <div class="panel-header">
+            <div>
+              <h2 data-i18n="settings.title">设置</h2>
+              <p data-i18n="settings.desc">语言与保存路径</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="settings-card">
+              <div class="settings-title" data-i18n="settings.language.title">界面语言</div>
+              <div class="settings-desc" data-i18n="settings.language.desc">
+                选择 Web UI 显示语言（当前仅保存设置）。
+              </div>
+              <select id="setting-language" class="settings-input">
+                <option value="zh-Hans" data-i18n="settings.language.zhHans">简体中文</option>
+                <option value="zh-Hant" data-i18n="settings.language.zhHant">繁體中文</option>
+                <option value="en" data-i18n="settings.language.en">English</option>
+              </select>
+            </div>
+            <div class="settings-card">
+              <div class="settings-title" data-i18n="settings.path.title">录制保存路径</div>
+              <div class="settings-desc" data-i18n="settings.path.desc">新录制文件会保存到该目录。</div>
+              <div class="settings-row">
+                <input id="setting-download-dir" class="settings-input" type="text" />
+                <button class="ghost-btn" id="choose-download-dir">
+                  <i class="mdi mdi-folder-search-outline"></i>
+                  <span data-i18n="settings.path.choose">选择</span>
+                </button>
+                <button class="ghost-btn" id="open-download-dir">
+                  <i class="mdi mdi-folder-open-outline"></i>
+                  <span data-i18n="settings.path.open">打开</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-actions">
+            <button class="ghost-btn" id="test-notification">
+              <i class="mdi mdi-bell-ring-outline"></i>
+              <span data-i18n="settings.notification.test">测试系统通知</span>
+            </button>
+            <button class="primary-btn" id="save-settings">
+              <i class="mdi mdi-content-save-outline"></i>
+              <span data-i18n="settings.save">保存设置</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel page hidden" id="page-about">
+          <div class="about-layout">
+            <div class="about-hero">
+              <div class="about-title" data-i18n="about.hero.title">关于本程序</div>
+              <div class="about-meta">
+                <span data-i18n="about.meta.ui">UI版本：1.0.4</span>
+                <span data-i18n="about.meta.core">内核版本：Rust 2.0.0-alpha.1</span>
+                <span data-i18n="about.meta.license">开源许可证：MIT License</span>
+              </div>
+            </div>
+
+            <div class="about-section">
+              <div class="about-section-title" data-i18n="about.intro.title">软件简介</div>
+              <div class="about-section-text" data-i18n="about.intro.text">
+                一款专注于抖音直播录制与弹幕管理的桌面应用，结合 FFmpeg 与自动化流程，实现稳定录制、弹幕合成与样式输出，方便统一管理直播素材。
+              </div>
+            </div>
+
+            <div class="about-section">
+              <div class="about-section-title" data-i18n="about.features.title">功能亮点</div>
+              <div class="about-features">
+                <div class="feature-item">
+                  <div class="feature-icon"><i class="mdi mdi-television-classic"></i></div>
+                  <div class="feature-text" data-i18n="about.features.platforms">支持主流平台</div>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon"><i class="mdi mdi-tune-variant"></i></div>
+                  <div class="feature-text" data-i18n="about.features.custom">自定义录制参数</div>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon"><i class="mdi mdi-lightning-bolt"></i></div>
+                  <div class="feature-text" data-i18n="about.features.opensource">开源 & 高效</div>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon"><i class="mdi mdi-auto-fix"></i></div>
+                  <div class="feature-text" data-i18n="about.features.transcode">自动转码</div>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon"><i class="mdi mdi-bell-ring-outline"></i></div>
+                  <div class="feature-text" data-i18n="about.features.notify">直播状态推送</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="about-section">
+              <div class="about-section-title" data-i18n="about.dev.title">开发者</div>
+              <div class="about-dev">
+                <div class="dev-card">
+                  <div class="dev-avatar"><i class="mdi mdi-domain"></i></div>
+                  <div>
+                    <div class="dev-name" data-i18n="about.dev.you.name">南昌科宅</div>
+                    <div class="dev-role" data-i18n="about.dev.you.role">开发与发行</div>
+                  </div>
+                </div>
+              </div>
+              <div class="about-actions">
+                <button class="ghost-btn small" type="button">
+                  <i class="mdi mdi-update"></i>
+                  <span data-i18n="about.actions.changelog">查看更新</span>
+                </button>
+                <button class="ghost-btn small" type="button">
+                  <i class="mdi mdi-file-document-outline"></i>
+                  <span data-i18n="about.actions.docs">查看文档</span>
+                </button>
+                <button class="ghost-btn small" type="button">
+                  <i class="mdi mdi-refresh"></i>
+                  <span data-i18n="about.actions.check">检查更新</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal hidden" id="add-room-modal">
+        <div class="modal-backdrop" data-close="add-room"></div>
+        <div class="modal-card">
+          <div class="modal-header">
+            <div>
+              <div class="modal-title" data-i18n="modal.add.title">添加主播</div>
+              <div class="modal-subtitle" data-i18n="modal.add.subtitle">手动填写房间信息</div>
+            </div>
+            <button class="icon-btn ghost" id="close-add-room" aria-label="关闭">
+              <i class="mdi mdi-close"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <label class="modal-field">
+              <span data-i18n="modal.add.name">主播名</span>
+              <input
+                id="add-room-name"
+                type="text"
+                placeholder="例如：张三"
+                data-i18n-placeholder="modal.add.name.placeholder"
+              />
+            </label>
+            <label class="modal-field">
+              <span data-i18n="modal.add.platform">平台</span>
+              <select id="add-room-platform">
+                <option value="douyin" data-i18n="platform.douyin">抖音</option>
+                <option value="kuaishou" data-i18n="platform.kuaishou">快手</option>
+                <option value="bilibili" data-i18n="platform.bilibili">B站</option>
+              </select>
+            </label>
+            <label class="modal-field">
+              <span data-i18n="modal.add.id">链接或房间号</span>
+              <input
+                id="add-room-id"
+                type="text"
+                placeholder="例如：123456789"
+                data-i18n-placeholder="modal.add.id.placeholder"
+              />
+            </label>
+            <div class="modal-switches">
+              <label class="toggle">
+                <input id="add-room-auto" type="checkbox" checked />
+                <span data-i18n="modal.add.monitor">录制直播</span>
+              </label>
+              <label class="toggle">
+                <input id="add-room-danmu" type="checkbox" checked />
+                <span data-i18n="rooms.danmu">录制弹幕</span>
+              </label>
+              <label class="toggle">
+                <input id="add-room-important" type="checkbox" />
+                <span data-i18n="modal.add.important">重要主播</span>
+              </label>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="ghost-btn" id="cancel-add-room" data-i18n="modal.add.cancel">取消</button>
+            <button class="primary-btn" id="confirm-add-room">
+              <i class="mdi mdi-check"></i>
+              <span data-i18n="modal.add.confirm">确认添加</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal hidden" id="relay-address-modal">
+        <div class="modal-backdrop" data-close="relay-address"></div>
+        <div class="modal-card">
+          <div class="modal-header">
+            <div>
+              <div class="modal-title" id="relay-address-modal-title">修改地址</div>
+              <div class="modal-subtitle" id="relay-address-modal-subtitle" data-i18n="relay.modal.subtitle">修改绑定地址与端口</div>
+            </div>
+            <button class="icon-btn ghost" id="close-relay-address" aria-label="关闭">
+              <i class="mdi mdi-close"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <label class="modal-field">
+              <span data-i18n="relay.bind">绑定地址</span>
+              <input
+                id="relay-address-bind"
+                type="text"
+                placeholder="0.0.0.0"
+                data-i18n-placeholder="relay.bind.placeholder"
+              />
+            </label>
+            <label class="modal-field">
+              <span data-i18n="relay.port">端口</span>
+              <input
+                id="relay-address-port"
+                type="number"
+                min="1"
+                max="65535"
+                step="1"
+                placeholder="8090"
+                data-i18n-placeholder="relay.port.placeholder"
+              />
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button class="ghost-btn" id="cancel-relay-address" data-i18n="relay.modal.cancel">取消</button>
+            <button class="primary-btn" id="confirm-relay-address">
+              <i class="mdi mdi-check"></i>
+              <span data-i18n="relay.modal.save">保存</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+    <dialog id="render-error-dialog" aria-labelledby="render-error-title">
+      <h2 id="render-error-title">影片處理失敗</h2>
+      <p id="render-error-summary" role="alert"></p>
+      <label for="render-error-details">完整錯誤資訊（可捲動、選取及複製）</label>
+      <textarea id="render-error-details" readonly spellcheck="false"></textarea>
+      <div class="render-error-actions">
+        <button id="render-error-copy" type="button">複製完整錯誤</button>
+        <button id="render-error-close" type="button" autofocus>關閉</button>
+      </div>
+    </dialog>
+  </body>
+</html>

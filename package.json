@@ -1,0 +1,9 @@
+{
+  "name": "streamcap-webui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebUI checks for StreamCap",
+  "scripts": {
+    "test": "node --check dylr/webui/app.js && node tools/test_render_error.cjs"
+  }
+}

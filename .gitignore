@@ -1,0 +1,14 @@
+/.idea
+/logs
+/download
+/build
+/dist
+/third_party
+/node_modules
+/target/
+*.log
+*.pcapng
+/.streamcap.lock
+/config.txt
+/rooms.json
+*.wedit-backup-*

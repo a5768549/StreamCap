@@ -1,0 +1,16 @@
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+const source = fs.readFileSync('dylr/webui/app.js', 'utf8');
+const elements = {};
+for (const id of ['render-error-dialog','render-error-summary','render-error-details','render-error-copy','render-error-close']) elements[id] = {textContent:'',value:'',open:false,showModal(){this.open=true},close(){this.open=false}};
+let copied = '';
+const ctx = vm.createContext({document:{getElementById:id=>elements[id]},navigator:{clipboard:{writeText:async text=>{copied=text}}},t:x=>x});
+vm.runInContext(source.slice(source.indexOf('function summarizeRenderError'),source.indexOf('function pollTask')), ctx);
+const details = 'ffmpeg version 9\nconfiguration: ' + 'x'.repeat(5000) + "\nUnrecognized option 'filter_complex_script'.\nError splitting the argument list: Option not found";
+ctx.result={error:details};
+vm.runInContext('showRenderError(result)',ctx);
+assert(elements['render-error-dialog'].open);
+assert.equal(elements['render-error-summary'].textContent,"Unrecognized option 'filter_complex_script'.");
+assert.equal(elements['render-error-details'].value,details);
+(async()=>{await elements['render-error-copy'].onclick(); assert.equal(copied,details); elements['render-error-close'].onclick();assert(!elements['render-error-dialog'].open);console.log('ERROR_DIALOG_LOGIC_PASS');})();
