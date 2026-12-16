@@ -7,8 +7,8 @@ fn main() {
             .set_icon("logo.ico")
             .set("ProductName", "StreamCap")
             .set("FileDescription", "StreamCap Live Recorder")
-            .set("CompanyName", "南昌科宅网络科技有限公司")
-            .set("LegalCopyright", "© 2026 南昌科宅网络科技有限公司")
+            .set("CompanyName", "a5768549")
+            .set("LegalCopyright", "© 2026 a5768549 · MIT License")
             .compile()
             .expect("Windows resource compiler required");
     }

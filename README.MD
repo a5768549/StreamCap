@@ -20,7 +20,7 @@ pwsh -File .\tools\build-rust.ps1 -Smoke
 - `experiments/nv/`：NVIDIA NVDEC／CUDA／NVENC 原生合成引擎（`StreamCap-NV30.exe`）。
 - [使用指南](RUST.md) · [常見問題](FAQ.md) · [驗收清單](RELEASE_CHECKLIST.md)
 
-由南昌科宅網絡科技有限公司開發與發行，Windows 執行檔以公司程式碼簽章憑證簽署。授權見 [LICENSE](LICENSE)。FFmpeg、字型、SDK 等第三方元件各自遵循其授權；另行散布前請確認第三方授權及來源要求。
+由 [a5768549](https://github.com/a5768549) 開發維護，以 [MIT License](LICENSE) 開源。FFmpeg、字型、SDK 等第三方元件各自遵循其授權；另行散布前請確認第三方授權及來源要求。
 
 ## 致謝
 
